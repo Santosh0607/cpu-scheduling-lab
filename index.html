@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QueueLab · CPU scheduling simulator</title>
+<link rel="stylesheet" href="style.css"><script defer src="scheduler.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><strong><span class="logo" aria-hidden="true">▥</span> QueueLab</strong>
+<a href="https://github.com/Santosh0607/cpu-scheduling-lab">Source &amp; contributions ↗</a></header>
+<main>
+<div class="intro"><div><small>OPERATING SYSTEMS &nbsp; / &nbsp; SINGLE CPU</small>
+<h1>CPU scheduling lab</h1></div>
+<label>Workload <select id="example"><option value="mixed">Mixed arrivals</option><option value="convoy">Convoy effect</option><option value="idle">Idle time</option><option value="custom" disabled>Custom</option></select></label></div>
+<div class="layout">
+<section class="inputs"><div class="row"><h2>Processes</h2><button id="reset" class="link">Reset</button></div>
+<table><thead><tr><th>ID</th><th>Arrival</th><th>Burst</th><th><span class="hidden">Remove</span></th></tr></thead><tbody id="jobs"></tbody></table>
+<button id="add">＋ Add process</button><p>Time is measured in whole ticks. Arrival 0–99, burst 1–99.</p>
+<div id="err" role="alert"></div></section>
+<div class="right">
+<section><div class="row"><h2>Execution timeline</h2><label id="quantumLabel">Quantum <input id="quantum" type="number" min="1" max="99" value="2"></label></div>
+<div id="modes" role="group" aria-label="Scheduling policy"></div><p id="rule"></p>
+<div id="output"><div id="chart" aria-label="Gantt timeline" tabindex="0"></div>
+<div class="row"><div class="controls"><button aria-label="Previous slice" id="prev">←</button><button aria-label="Next slice" id="next">→</button></div>
+<output id="detail" aria-live="polite"></output></div>
+<div id="averages"></div></div></section>
+<section id="stats"><div class="row"><h2>Process metrics</h2><button class="link" id="save">Export CSV ↓</button></div>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Finish</th><th>Turnaround</th><th>Wait</th><th>Response</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<details><summary>How to read the numbers</summary><p>Turnaround is finish minus arrival. Wait is turnaround minus CPU burst. Response is the time until a job first runs. Utilization includes idle ticks from time zero. There is no context switch cost or I/O.</p><p>Arrival ties use row order. Shortest-job ties use arrival then row order. Round robin admits new arrivals before requeuing the current job.</p></details></section>
+</div></div>
+</main></body></html>

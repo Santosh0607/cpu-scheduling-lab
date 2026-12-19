@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 247" width="940" height="247" role="img">
+<title>Four jobs, fifteen ticks</title>
+<rect width="940" height="247" fill="#141d2c" rx="23"/>
+<g font-family="sans-serif" fill="#e9f4ff">
+<text x="42" y="48" font-family="monospace" font-size="16" letter-spacing="2">QUEUELAB    /    ROUND ROBIN    /    QUANTUM 2</text>
+<text x="40" y="103" font-size="42" font-weight="700">Four jobs, fifteen ticks</text>
+<rect x="42" y="134" width="111" height="56" rx="6" fill="#a1baff"/><text fill="#0e121b" text-anchor="middle" x="97.5" y="169" font-weight="bold" font-size="20">P1</text><text x="42" y="219" font-size="16">0</text>
+<rect x="156" y="134" width="111" height="56" rx="6" fill="#a9edbd"/><text fill="#0e121b" text-anchor="middle" x="211.5" y="169" font-weight="bold" font-size="20">P2</text><text x="156" y="219" font-size="16">2</text>
+<rect x="270" y="134" width="111" height="56" rx="6" fill="#a1baff"/><text fill="#0e121b" text-anchor="middle" x="325.5" y="169" font-weight="bold" font-size="20">P1</text><text x="270" y="219" font-size="16">4</text>
+<rect x="384" y="134" width="111" height="56" rx="6" fill="#fece87"/><text fill="#0e121b" text-anchor="middle" x="439.5" y="169" font-weight="bold" font-size="20">P3</text><text x="384" y="219" font-size="16">6</text>
+<rect x="498" y="134" width="111" height="56" rx="6" fill="#a9edbd"/><text fill="#0e121b" text-anchor="middle" x="553.5" y="169" font-weight="bold" font-size="20">P2</text><text x="498" y="219" font-size="16">8</text>
+<rect x="612" y="134" width="111" height="56" rx="6" fill="#e6acfa"/><text fill="#0e121b" text-anchor="middle" x="667.5" y="169" font-weight="bold" font-size="20">P4</text><text x="612" y="219" font-size="16">10</text>
+<rect x="726" y="134" width="111" height="56" rx="6" fill="#a1baff"/><text fill="#0e121b" text-anchor="middle" x="781.5" y="169" font-weight="bold" font-size="20">P1</text><text x="726" y="219" font-size="16">12</text>
+<rect x="840" y="134" width="54" height="56" rx="6" fill="#e6acfa"/><text fill="#0e121b" text-anchor="middle" x="867" y="169" font-weight="bold" font-size="20">P4</text><text x="840" y="219" font-size="16">14</text>
+<text x="883" y="219" font-size="16">15</text>
+</g></svg>
