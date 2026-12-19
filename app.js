@@ -9,7 +9,7 @@ const policies = {
   srtf:['SRTF','Shortest remaining time first. A shorter arriving job can interrupt the current one.'],
   rr:['Round robin','Give each ready process one time slice, then move it to the back of the queue.']
 }
-let mode = 'rr', result, index = 0
+let mode = 'rr', result, resultQuantum, index = 0
 for (const [key,[label]] of Object.entries(policies)) {
   const button = document.createElement('button')
   button.textContent = label
@@ -69,8 +69,9 @@ function render() {
   $('rule').textContent = policies[mode][1]
   $('quantumLabel').hidden = mode !== 'rr'
   try {
-    result = schedule(values().map(([arrival,burst])=>({arrival,burst})),mode,
-      mode === 'rr' ? $('quantum').valueAsNumber : 1)
+    const quantum = mode === 'rr' ? $('quantum').valueAsNumber : 1
+    result = schedule(values().map(([arrival,burst])=>({arrival,burst})),mode,quantum)
+    resultQuantum = quantum
   } catch (err) {
     $('err').textContent = err.message
     $('output').hidden = $('stats').hidden = true
@@ -101,7 +102,7 @@ $('save').onclick = () => {
     ...result.results.map(j=>[nameOf(j.id),j.arrival,j.burst,j.start,j.finish,j.turnaround,j.wait,j.response].join(','))]
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([csv.join('\r\n')],{type:'text/csv'}))
-  a.download = 'schedule-'+mode+'.csv'
+  a.download = mode === 'rr' ? 'schedule-rr-q'+resultQuantum+'.csv' : 'schedule-'+mode+'.csv'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
