@@ -10,9 +10,9 @@ Extract the archive and open `index.html` in a modern browser. No package instal
 
 ## Try an experiment
 
-1. Select **Convoy effect** and **FCFS**. The short jobs wait behind a 12-tick job.
-2. Switch to **SJF**. Compare the average wait and the first response of the long job.
-3. Try **Round robin** with a quantum of 2. Use the arrows to follow each slice.
+1. Select **Convoy effect** and **FCFS**. The four jobs arrive together. Their bursts are 12, 2, 1 and 3 ticks. Their average wait is **10.25 ticks**.
+2. Switch to **SJF**. The average wait drops to **2.50 ticks**, but the longest job now waits 6 ticks to start.
+3. Choose **Round robin**, set **Quantum** to 1 and select **Export CSV**. Change only the quantum to 4 and export again. Compare `schedule-rr-q1.csv` and `schedule-rr-q4.csv` to see how the response times change.
 
 In the default mixed example, round robin finishes at tick 15 with a mean wait of 5.75 and a mean response of 2.25 ticks.
 
@@ -30,7 +30,7 @@ For background see [Scheduling introduction in Operating Systems: Three Easy Pie
 
 Worked examples where policies behave differently, more accessible timelines and additional scheduling policies are especially useful. Include the workload, the expected execution order and the tie rule.
 
-[Find a good first issue](https://github.com/Santosh0607/cpu-scheduling-lab/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [report a reproducible problem](https://github.com/Santosh0607/cpu-scheduling-lab/issues/new). Check the existing discussion and open pull requests before starting.
+[Browse open issues](https://github.com/Santosh0607/cpu-scheduling-lab/issues?q=is%3Aissue+is%3Aopen) and [check open pull requests](https://github.com/Santosh0607/cpu-scheduling-lab/pulls) before starting. If you found a new problem, [report it with steps to reproduce](https://github.com/Santosh0607/cpu-scheduling-lab/issues/new).
 
 ## Development
 
