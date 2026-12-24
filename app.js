@@ -85,8 +85,11 @@ function render() {
     item.style.setProperty('--c',colors[id])
     item.style.flex = (end-start)+' 0 0'
     item.setAttribute('aria-label',nameOf(id)+' from '+start+' to '+end)
+    const last = n === result.slices.length - 1
+    // Both boundary labels sit underneath the final block.
+    if (last) item.style.setProperty('--tick-room', (String(start).length + String(end).length + 1) + 'ch')
     item.innerHTML = nameOf(id)+'<span>'+start+'</span>' +
-      (n === result.slices.length - 1 ? '<span class="end">'+end+'</span>' : '')
+      (last ? '<span class="end">'+end+'</span>' : '')
     item.onclick = () => selectSlice(n)
     $('chart').append(item)
   })

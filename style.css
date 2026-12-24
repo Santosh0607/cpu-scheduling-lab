@@ -19,7 +19,7 @@ td{border-top:1px solid var(--line);font:14px monospace}td button{font-size:19px
 #err{color:#ffc298}#modes{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 11px}#modes button{font-size:13px;flex:auto}
 [aria-pressed=true]{background:var(--accent);color:#102719;font-weight:bold}#quantumLabel{min-height:36px}
 #chart,.scroll{overflow:auto;scrollbar-width:thin}#chart{margin:21px 0 12px;padding:5px 5px 29px;display:flex;gap:3px}
-#chart button{background:var(--c);color:#0b1824;border:0;min-width:44px;height:58px;border-radius:5px;position:relative;font:bold 14px monospace;padding:0}
+#chart button{background:var(--c);color:#0b1824;border:0;min-width:max(44px,var(--tick-room,0px));height:58px;border-radius:5px;position:relative;font:bold 14px monospace;padding:0}
 #chart button[aria-current=true]{outline:2px solid white;outline-offset:2px}#chart button:focus-visible{outline-color:#ffda81}
 #chart span{position:absolute;top:65px;left:0;color:var(--muted);font:12px monospace}
 #chart .end{left:auto;right:0}.controls{display:flex;gap:5px}.controls button{padding:5px 11px}output{font-size:13px;text-align:right;color:var(--muted)}
