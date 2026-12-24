@@ -50,6 +50,18 @@ addEventListener('load', () => {
     check(find('chart').textContent.includes('Idle'), 'Show idle interval')
     click('save')
     check(savedFile === 'schedule-fcfs.csv' && bytes > 70, 'CSV export')
+
+    // At the documented workload limit both final tick labels have four digits.
+    click('reset')
+    while (find('jobs').rows.length < 10) click('add')
+    for (const input of find('jobs').querySelectorAll('input')) input.value = '99'
+    change(find('quantum'),'1')
+    const last = find('chart').lastElementChild
+    last.click()
+    const [start, end] = last.querySelectorAll('span')
+    check(start.textContent === '1088' && end.textContent === '1089', 'Final ticks')
+    check(end.getBoundingClientRect().left - start.getBoundingClientRect().right >= 4,
+      'Final tick labels need a readable gap')
     fits()
     document.body.dataset.check = 'passed'
   } catch (error) {
