@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+Standalone QueueLab classroom handout. Source: https://github.com/Santosh0607/cpu-scheduling-lab
+Source file SHA-256 (LF-normalized UTF-8):
+63a48f54077ec087f4abbddd2dc93ace62c215051123ed9213130339c033a59b  index.html
+024c3092610c3777bd6eecd76b26212eb710345d81cc1655b3896ffc9d7221db  style.css
+2be0b6d7886023f47de1625177b106b8ee6ca51979cdcaf3bee497b79d5495df  scheduler.js
+82daa65c7a1761b66b9ecdac6fc7be428d2bf01f3119940d2e81c88d549ca690  app.js
+f5148bfdfe509532741bd237e1eabd91a614f5e32e82b88605e89056ca00e95a  LICENSE
+
+MIT License
+
+Copyright (c) 2026 Santosh0607
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QueueLab · CPU scheduling simulator</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:dark;--bg:#0e121b;--panel:#181e2b;--line:#313b50;--text:#f7f9ff;--muted:#acb9cd;--accent:#a9edbd}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1200px;margin:auto;padding:0 4%}header,.row,.intro{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:74px;border-bottom:1px solid var(--line)}strong{font-size:21px;letter-spacing:-.7px}.logo{color:var(--accent);font-size:27px}
+a,.link,summary{color:var(--accent);font-size:14px}a{text-decoration:none}a:hover,.link:hover{text-decoration:underline}
+.intro{margin:35px 0 26px;flex-wrap:wrap}small{font:12px monospace;letter-spacing:1.6px;color:var(--accent)}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,44px);line-height:1.2;letter-spacing:-1.7px;margin-top:6px}h2{font-size:18px;letter-spacing:-.5px}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:45px}
+section{background:var(--panel);padding:22px;border:1px solid var(--line);border-radius:16px;min-width:0}
+.right{display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
+button,select,input{font:inherit;background:#101622;color:var(--text);border:1px solid #475570;border-radius:8px;padding:8px}
+button,select,summary{cursor:pointer}select{margin-left:5px}label,p{color:var(--muted);font-size:14px}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffda81;outline-offset:2px}button.link{border:0;padding:5px 0;background:none}
+input{width:60px;text-align:center;font:15px monospace;padding:9px 2px}table{border-collapse:collapse;width:100%;margin:16px 0}
+th,td{text-align:center;padding:8px 4px}th{color:var(--muted);font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}
+td{border-top:1px solid var(--line);font:14px monospace}td button{font-size:19px;border:0;padding:6px 9px;background:none;color:var(--muted)}
+.id{font-weight:bold;color:var(--c);white-space:nowrap}#add{width:100%;border:1px dashed #687a92;background:none;color:var(--accent);margin-bottom:15px}
+#err{color:#ffc298}#modes{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 11px}#modes button{font-size:13px;flex:auto}
+[aria-pressed=true]{background:var(--accent);color:#102719;font-weight:bold}#quantumLabel{min-height:36px}
+#chart,.scroll{overflow:auto;scrollbar-width:thin}#chart{margin:21px 0 12px;padding:5px 5px 29px;display:flex;gap:3px}
+#chart button{background:var(--c);color:#0b1824;border:0;min-width:max(44px,var(--tick-room,0px));height:58px;border-radius:5px;position:relative;font:bold 14px monospace;padding:0}
+#chart button[aria-current=true]{outline:2px solid white;outline-offset:2px}#chart button:focus-visible{outline-color:#ffda81}
+#chart span{position:absolute;top:65px;left:0;color:var(--muted);font:12px monospace}
+#chart .end{left:auto;right:0}.controls{display:flex;gap:5px}.controls button{padding:5px 11px}output{font-size:13px;text-align:right;color:var(--muted)}
+#averages{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-top:16px;border-top:1px solid var(--line)}
+#averages div{font-size:12px;color:var(--muted)}b{display:block;color:var(--text);font:600 22px/1.65 monospace}
+details p{margin-top:10px}.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.inputs input{width:78px}header strong{font-size:18px}header a{font-size:12px}.intro{margin:22px 0}.row{flex-wrap:wrap}section{padding:16px}#averages{grid-template-columns:1fr 1fr}#quantum{width:46px}th{font-size:12px}h2{font-size:16px}}
+
+</style>
+</head>
+<body>
+<header><strong><span class="logo" aria-hidden="true">▥</span> QueueLab</strong>
+<a href="https://github.com/Santosh0607/cpu-scheduling-lab">Source &amp; contributions ↗</a></header>
+<main>
+<div class="intro"><div><small>OPERATING SYSTEMS &nbsp; / &nbsp; SINGLE CPU</small>
+<h1>CPU scheduling lab</h1></div>
+<label>Workload <select id="example"><option value="mixed">Mixed arrivals</option><option value="convoy">Convoy effect</option><option value="idle">Idle time</option><option value="custom" disabled>Custom</option></select></label></div>
+<div class="layout">
+<section class="inputs"><div class="row"><h2>Processes</h2><button id="reset" class="link">Reset</button></div>
+<table><thead><tr><th>ID</th><th>Arrival</th><th>Burst</th><th><span class="hidden">Remove</span></th></tr></thead><tbody id="jobs"></tbody></table>
+<button id="add">＋ Add process</button><p>Time is measured in whole ticks. Arrival 0–99, burst 1–99.</p>
+<div id="err" role="alert"></div></section>
+<div class="right">
+<section><div class="row"><h2>Execution timeline</h2><label id="quantumLabel">Quantum <input id="quantum" type="number" min="1" max="99" value="2"></label></div>
+<div id="modes" role="group" aria-label="Scheduling policy"></div><p id="rule"></p>
+<div id="output"><div id="chart" aria-label="Gantt timeline" tabindex="0"></div>
+<div class="row"><div class="controls"><button aria-label="Previous slice" id="prev">←</button><button aria-label="Next slice" id="next">→</button></div>
+<output id="detail" aria-live="polite"></output></div>
+<div id="averages"></div></div></section>
+<section id="stats"><div class="row"><h2>Process metrics</h2><button class="link" id="save">Export CSV ↓</button></div>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Finish</th><th>Turnaround</th><th>Wait</th><th>Response</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<details><summary>How to read the numbers</summary><p>Turnaround is finish minus arrival. Wait is turnaround minus CPU burst. Response is the time until a job first runs. Utilization includes idle ticks from time zero. There is no context switch cost or I/O.</p><p>Arrival ties use row order. Shortest-job ties use arrival then row order. Round robin admits new arrivals before requeuing the current job.</p></details></section>
+</div></div>
+</main><script>
+'use strict'
+
+// One CPU. Arrival ties use input order. Time is measured in whole ticks.
+function schedule(input, policy, quantum = 2) {
+  if (!Array.isArray(input) || input.length < 1 || input.length > 10) {
+    throw new RangeError('Use 1 to 10 processes.')
+  }
+  if (!['fcfs', 'sjf', 'rr', 'srtf'].includes(policy)) throw new Error('Unknown policy.')
+  if (!Number.isInteger(quantum) || quantum < 1 || quantum > 99) {
+    throw new RangeError('Quantum must be a whole number from 1 to 99.')
+  }
+  const jobs = input.map(({arrival, burst}, index) => {
+    if (!Number.isInteger(arrival) || arrival < 0 || arrival > 99 ||
+        !Number.isInteger(burst) || burst < 1 || burst > 99) {
+      throw new RangeError('P' + (index + 1) + ' needs whole ticks. Arrival 0–99, burst 1–99.')
+    }
+    return {id: index + 1, arrival, burst, remaining: burst, start: null, finish: null}
+  })
+  const pending = jobs.slice().sort((a,b) => a.arrival - b.arrival || a.id - b.id)
+  const ready = []
+  const slices = []
+  let time = 0
+  function admit() {
+    while (pending.length && pending[0].arrival <= time) ready.push(pending.shift())
+  }
+  while (pending.length || ready.length) {
+    if (!ready.length && pending[0].arrival > time) {
+      slices.push({id: 0, start: time, end: pending[0].arrival})
+      time = pending[0].arrival
+    }
+    admit()
+    if (policy === 'sjf' || policy === 'srtf') {
+      ready.sort((a,b) => a.remaining - b.remaining || a.arrival - b.arrival || a.id - b.id)
+    }
+    const job = ready.shift()
+    job.start ??= time
+    let run = job.remaining
+    if (policy === 'rr') run = Math.min(run, quantum)
+    if (policy === 'srtf' && pending.length) run = Math.min(run, pending[0].arrival - time)
+    const previous = slices.at(-1)
+    if (policy === 'srtf' && previous?.id === job.id) previous.end += run
+    else slices.push({id: job.id, start: time, end: time + run})
+    time += run
+    job.remaining -= run
+    // At a quantum boundary, new arrivals join before the expired job.
+    admit()
+    if (job.remaining) ready.push(job)
+    else job.finish = time
+  }
+  const results = jobs.map(({id,arrival,burst,start,finish}) => ({
+    id, arrival, burst, start, finish,
+    turnaround: finish - arrival,
+    wait: finish - arrival - burst,
+    response: start - arrival
+  }))
+  const mean = key => results.reduce((sum, row) => sum + row[key], 0) / results.length
+  return {slices, results, time, wait: mean('wait'), response: mean('response'),
+    turnaround: mean('turnaround'), usage: mean('burst') * results.length / time}
+}
+if (typeof module !== 'undefined') module.exports = {schedule}
+
+</script>
+<script>
+'use strict'
+
+const $ = id => document.getElementById(id)
+const colors = ['#b7c1d2','#a1baff','#a9edbd','#fece87','#e6acfa','#ff9b95','#80e2ed','#d1e38b','#f4aad2','#c2aaff','#f5d875']
+const presets = {mixed:[[0,6],[1,4],[3,2],[5,3]], convoy:[[0,12],[0,2],[0,1],[0,3]], idle:[[2,3],[7,2],[12,1]]}
+const policies = {
+  fcfs:['FCFS','First come, first served. Run each process to completion in arrival order.'],
+  sjf:['SJF','Shortest job first. Pick the shortest waiting job when the CPU becomes free.'],
+  srtf:['SRTF','Shortest remaining time first. A shorter arriving job can interrupt the current one.'],
+  rr:['Round robin','Give each ready process one time slice, then move it to the back of the queue.']
+}
+let mode = 'rr', result, resultQuantum, index = 0
+for (const [key,[label]] of Object.entries(policies)) {
+  const button = document.createElement('button')
+  button.textContent = label
+  button.dataset.mode = key
+  button.onclick = () => { mode = key; render() }
+  $('modes').append(button)
+}
+function nameOf(id) { return id ? 'P' + id : 'Idle' }
+function badge(id) { return '<span class="id" style="--c:'+colors[id]+'">'+nameOf(id)+'</span>' }
+function values() {
+  return [...$('jobs').rows].map(row => [...row.querySelectorAll('input')].map(item=>item.valueAsNumber))
+}
+function edit(rows) {
+  $('jobs').replaceChildren()
+  rows.forEach(([arrival, burst], i) => {
+    const row = $('jobs').insertRow()
+    row.insertCell().innerHTML = badge(i+1)
+    for (const [label, val] of [['arrival',arrival],['burst',burst]]) {
+      const field = document.createElement('input')
+      field.type = 'number'
+      field.min = label === 'arrival' ? 0 : 1
+      field.max = 99
+      field.setAttribute('aria-label', nameOf(i+1) + ' ' + label)
+      field.value = Number.isFinite(val) ? val : ''
+      row.insertCell().append(field)
+    }
+    const remove = document.createElement('button')
+    remove.textContent = '×'
+    remove.disabled = rows.length === 1
+    remove.setAttribute('aria-label','Remove '+nameOf(i+1))
+    remove.onclick = () => {
+      $('example').value = 'custom'
+      edit(values().filter((_,n)=>n!==i))
+      $('jobs').rows[Math.min(rows.length-2,i)].querySelector('input').focus()
+    }
+    row.insertCell().append(remove)
+  })
+  $('add').disabled = rows.length === 10
+  render()
+}
+function selectSlice(n) {
+  const blocks = $('chart').children
+  blocks[index]?.removeAttribute('aria-current')
+  index = n
+  const block = blocks[n], slice = result.slices[n]
+  block.setAttribute('aria-current','true')
+  const box = block.getBoundingClientRect(), viewport = $('chart').getBoundingClientRect()
+  if (box.left < viewport.left || box.right > viewport.right) {
+    $('chart').scrollLeft += box.left - viewport.left - 6
+  }
+  $('prev').disabled = n === 0
+  $('next').disabled = n === blocks.length - 1
+  $('detail').textContent = nameOf(slice.id)+' · '+slice.start+'–'+slice.end+' · '+(n+1)+' of '+blocks.length
+}
+function render() {
+  for (const b of $('modes').children) b.setAttribute('aria-pressed',b.dataset.mode === mode)
+  $('rule').textContent = policies[mode][1]
+  $('quantumLabel').hidden = mode !== 'rr'
+  try {
+    const quantum = mode === 'rr' ? $('quantum').valueAsNumber : 1
+    result = schedule(values().map(([arrival,burst])=>({arrival,burst})),mode,quantum)
+    resultQuantum = quantum
+  } catch (err) {
+    $('err').textContent = err.message
+    $('output').hidden = $('stats').hidden = true
+    return
+  }
+  $('output').hidden = $('stats').hidden = false
+  $('err').textContent = ''
+  $('chart').replaceChildren()
+  result.slices.forEach(({id,start,end},n) => {
+    const item = document.createElement('button')
+    item.style.setProperty('--c',colors[id])
+    item.style.flex = (end-start)+' 0 0'
+    item.setAttribute('aria-label',nameOf(id)+' from '+start+' to '+end)
+    const last = n === result.slices.length - 1
+    // Both boundary labels sit underneath the final block.
+    if (last) item.style.setProperty('--tick-room', (String(start).length + String(end).length + 1) + 'ch')
+    item.innerHTML = nameOf(id)+'<span>'+start+'</span>' +
+      (last ? '<span class="end">'+end+'</span>' : '')
+    item.onclick = () => selectSlice(n)
+    $('chart').append(item)
+  })
+  selectSlice(0)
+  $('metrics').innerHTML = result.results.map(j => '<tr><td>'+badge(j.id)+'</td>'+
+    [j.finish,j.turnaround,j.wait,j.response].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')
+  $('averages').innerHTML = [['Avg. wait',result.wait],['Avg. turnaround',result.turnaround],
+    ['Avg. response',result.response],['CPU use',result.usage * 100]].map(([label,val])=>
+    '<div>'+label+'<b>'+val.toFixed(2)+(label === 'CPU use' ? '%' : '')+'</b></div>').join('')
+}
+$('save').onclick = () => {
+  const csv = ['process,arrival,burst,start,finish,turnaround,wait,response',
+    ...result.results.map(j=>[nameOf(j.id),j.arrival,j.burst,j.start,j.finish,j.turnaround,j.wait,j.response].join(','))]
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([csv.join('\r\n')],{type:'text/csv'}))
+  a.download = mode === 'rr' ? 'schedule-rr-q'+resultQuantum+'.csv' : 'schedule-'+mode+'.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('example').onchange = () => edit(presets[$('example').value])
+$('jobs').oninput = () => { $('example').value='custom'; render() }
+$('quantum').oninput = render
+$('add').onclick = () => {
+  $('example').value = 'custom'
+  edit([...values(),[0,2]])
+  $('jobs').lastElementChild.querySelector('input').focus()
+}
+$('reset').onclick = () => {
+  $('example').value='mixed'
+  $('quantum').value=2
+  mode='rr'
+  edit(presets.mixed)
+}
+$('next').onclick = () => selectSlice(index+1)
+$('prev').onclick = () => selectSlice(index-1)
+edit(presets.mixed)
+
+</script>
+</body></html>

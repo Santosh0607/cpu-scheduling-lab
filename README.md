@@ -4,9 +4,15 @@ See exactly when a job gets the CPU and how long it waits. Change a burst time o
 
 ![Round robin with 2-tick slices for the default four-process example](example.svg)
 
-**[Download the project](https://github.com/Santosh0607/cpu-scheduling-lab/archive/refs/heads/main.zip)** · [Open issues](https://github.com/Santosh0607/cpu-scheduling-lab/issues) · [Contribute](CONTRIBUTING.md)
+**[Get the one-file classroom handout](classroom/QueueLab.html)** · [Download all source files](https://github.com/Santosh0607/cpu-scheduling-lab/archive/refs/heads/main.zip) · [Contribute](CONTRIBUTING.md)
 
-Extract the archive and open `index.html` in a modern browser. No package installation, server, sign-in or external data service is required.
+### Open QueueLab offline
+
+1. Follow the classroom handout link above. On the GitHub file page, select **Download raw file** (the download icon) and save it as `QueueLab.html`.
+2. Open the saved file in a JavaScript-enabled desktop browser. No account, install, ZIP extraction or server is needed to use it.
+3. Choose a workload, compare policies and export CSV results. You can share the same HTML file with a class. If a phone or email preview shows code or inactive controls, save the file and open it in a desktop browser instead.
+
+Prefer the separate source files? Extract the source ZIP and open `index.html` alongside its CSS and JavaScript files.
 
 ## Try an experiment
 
@@ -34,6 +40,7 @@ Worked examples where policies behave differently, more accessible timelines and
 
 ## Development
 
+- After editing the UI, scheduler, styles or license, run `python3 scripts/build_offline.py` and commit the regenerated `classroom/QueueLab.html`. `python3 scripts/build_offline.py --check` verifies that the checked-in copy matches the source byte for byte. Run the packaging tests with `python3 -B scripts/test_offline.py`.
 - `scheduler.js` contains the calculation logic. `app.js` connects it to `index.html` and `style.css`.
 - With Node.js 22 or newer, run `node --test scheduler.test.js`.
 - With Chrome installed, run `node scripts/browser-check.js`. Set `CHROME_BIN` if the executable is not named `google-chrome`.
