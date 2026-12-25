@@ -61,3 +61,20 @@ test('A deterministic workload sweep conserves all CPU time', () => {
     }
   }
 })
+
+test('Shortest-job ties favor the earlier arrival even in a later input row', () => {
+  // P3 runs first; P2 is already waiting when the equally short P1 arrives.
+  const sjf = schedule(jobs([1,2],[0,2],[0,1]), 'sjf')
+  assert.deepEqual(order(sjf), [3,2,1])
+  // At tick 2 P1 arrives with the same length as P2's remaining work.
+  const srtf = schedule(jobs([2,2],[0,4]), 'srtf')
+  assert.deepEqual(order(srtf), [2,1])
+  assert.deepEqual(srtf.results.map(j => j.finish), [6,4])
+})
+
+test('Round robin admits a whole slice of arrivals chronologically, not by row', () => {
+  // While P2 runs, P3 arrives at 1, P1 at 2, and P4 at the boundary at 3.
+  const rr = schedule(jobs([2,1],[0,6],[1,1],[3,1]), 'rr', 3)
+  assert.deepEqual(order(rr), [2,3,1,4,2])
+  assert.deepEqual(rr.results.map(j => j.start), [4,0,3,5])
+})
