@@ -5,10 +5,10 @@
 <!--
 Standalone QueueLab classroom handout. Source: https://github.com/Santosh0607/cpu-scheduling-lab
 Source file SHA-256 (LF-normalized UTF-8):
-99e908f36d685c4e132462cf2235a5048eab2436461a5e70607bcb8b3789da60  index.html
+fe76f2b137944c9ada894d0e248055fdad71208094fc5969223d4883e309c94e  index.html
 024c3092610c3777bd6eecd76b26212eb710345d81cc1655b3896ffc9d7221db  style.css
 2be0b6d7886023f47de1625177b106b8ee6ca51979cdcaf3bee497b79d5495df  scheduler.js
-07d9e30f551d8130efca33ceeefcac1440601381506455e236243ede5831aedd  app.js
+1e4992c589854f7b86c6214e62650509d54d2f94b5c932a9447dbe3ea1bcdc08  app.js
 f5148bfdfe509532741bd237e1eabd91a614f5e32e82b88605e89056ca00e95a  LICENSE
 
 MIT License
@@ -74,6 +74,13 @@ details p{margin-top:10px}.hidden{position:absolute;width:1px;height:1px;overflo
 <header><strong><span class="logo" aria-hidden="true">▥</span> QueueLab</strong>
 <a href="https://github.com/Santosh0607/cpu-scheduling-lab">Source &amp; contributions ↗</a></header>
 <main>
+<section id="static-lab" aria-labelledby="static-title">
+<h1 id="static-title">QueueLab: offline example</h1>
+<p>If the interactive controls do not appear, save the classroom HTML file and open it directly in a JavaScript-enabled desktop browser. For the source ZIP, extract all files first and open <code>index.html</code>. Neither version needs an internet connection.</p>
+<h2>Convoy effect, by hand</h2>
+<p>Four jobs arrive at tick 0. P1, P2, P3 and P4 need 12, 2, 1 and 3 ticks respectively. In first-come, first-served order their waits are 0, 12, 14 and 15 ticks: an average of 10.25. Shortest job first runs P3, P2, P4, P1; their waits in that execution order are 0, 1, 3 and 6 ticks: an average of 2.50.</p>
+</section>
+<div id="interactive-lab" hidden>
 <div class="intro"><div><small>OPERATING SYSTEMS &nbsp; / &nbsp; SINGLE CPU</small>
 <h1>CPU scheduling lab</h1></div>
 <label>Workload <select id="example"><option value="mixed">Mixed arrivals</option><option value="convoy">Convoy effect</option><option value="idle">Idle time</option><option value="custom" disabled>Custom</option></select></label></div>
@@ -93,6 +100,7 @@ details p{margin-top:10px}.hidden{position:absolute;width:1px;height:1px;overflo
 <div class="scroll"><table><thead><tr><th>ID</th><th>Finish</th><th>Turnaround</th><th>Wait</th><th>Response</th></tr></thead><tbody id="metrics"></tbody></table></div>
 <details><summary>How to read the numbers</summary><p>Turnaround is finish minus arrival. Wait is turnaround minus CPU burst. Response is the time until a job first runs. Utilization includes idle ticks from time zero. There is no context switch cost or I/O.</p><p>Arrival ties use row order. Shortest-job ties use arrival then row order. Round robin admits new arrivals before requeuing the current job.</p></details></section>
 </div></div>
+</div>
 </main><script>
 'use strict'
 
@@ -207,7 +215,7 @@ function edit(rows) {
     row.insertCell().append(remove)
   })
   $('add').disabled = rows.length === 10
-  render()
+  return render()
 }
 function selectSlice(n) {
   const blocks = $('chart').children
@@ -236,7 +244,7 @@ function render() {
   } catch (err) {
     $('err').textContent = err.message
     $('output').hidden = $('stats').hidden = true
-    return
+    return false
   }
   $('output').hidden = $('stats').hidden = false
   $('err').textContent = ''
@@ -261,6 +269,7 @@ function render() {
   $('averages').innerHTML = [['Avg. wait',result.wait],['Avg. turnaround',result.turnaround],
     ['Avg. response',result.response],['CPU use',result.usage * 100]].map(([label,val])=>
     '<div>'+label+'<b>'+val.toFixed(2)+(label === 'CPU use' ? '%' : '')+'</b></div>').join('')
+  return true
 }
 $('save').onclick = () => {
   const csv = ['process,arrival,burst,start,finish,turnaround,wait,response',
@@ -302,7 +311,11 @@ $('chart').onkeydown = event => {
 }
 $('next').onclick = () => selectSlice(index+1)
 $('prev').onclick = () => selectSlice(index-1)
-edit(presets.mixed)
+// Reveal controls only after the first schedule rendered successfully.
+if (edit(presets.mixed)) {
+  $('static-lab').hidden = true
+  $('interactive-lab').hidden = false
+}
 
 </script>
 </body></html>

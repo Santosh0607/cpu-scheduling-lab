@@ -48,7 +48,7 @@ function edit(rows) {
     row.insertCell().append(remove)
   })
   $('add').disabled = rows.length === 10
-  render()
+  return render()
 }
 function selectSlice(n) {
   const blocks = $('chart').children
@@ -77,7 +77,7 @@ function render() {
   } catch (err) {
     $('err').textContent = err.message
     $('output').hidden = $('stats').hidden = true
-    return
+    return false
   }
   $('output').hidden = $('stats').hidden = false
   $('err').textContent = ''
@@ -102,6 +102,7 @@ function render() {
   $('averages').innerHTML = [['Avg. wait',result.wait],['Avg. turnaround',result.turnaround],
     ['Avg. response',result.response],['CPU use',result.usage * 100]].map(([label,val])=>
     '<div>'+label+'<b>'+val.toFixed(2)+(label === 'CPU use' ? '%' : '')+'</b></div>').join('')
+  return true
 }
 $('save').onclick = () => {
   const csv = ['process,arrival,burst,start,finish,turnaround,wait,response',
@@ -143,4 +144,8 @@ $('chart').onkeydown = event => {
 }
 $('next').onclick = () => selectSlice(index+1)
 $('prev').onclick = () => selectSlice(index-1)
-edit(presets.mixed)
+// Reveal controls only after the first schedule rendered successfully.
+if (edit(presets.mixed)) {
+  $('static-lab').hidden = true
+  $('interactive-lab').hidden = false
+}

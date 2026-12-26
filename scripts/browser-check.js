@@ -27,6 +27,8 @@ addEventListener('load', () => {
     'Document overflow at ' + window.innerWidth)
   try {
     fits()
+    check(find('static-lab').hidden && !find('interactive-lab').hidden,
+      'A working app should show controls instead of the static example')
     check(find('metrics').rows.length === 4, 'Initial process rows')
     const chart = find('chart')
     const key = key => document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}))
@@ -83,23 +85,52 @@ addEventListener('load', () => {
   }
 })
 </script>`
+// Also run startup without one or both scripts, or with a scheduler that
+// fails the very first calculation. The static example must remain usable.
+const fallbackCheck = `
+<script>
+addEventListener('load', () => {
+  const fallback = document.getElementById('static-lab')
+  const controls = document.getElementById('interactive-lab')
+  if (fallback && controls && !fallback.hidden && controls.hidden &&
+      fallback.getBoundingClientRect().height > 0 &&
+      controls.getBoundingClientRect().height === 0) {
+    document.body.dataset.check = 'passed'
+  } else {
+    document.body.dataset.error = 'Failed startup must retain the static example'
+  }
+})
+</script>`
 try {
   for (const file of ['style.css','app.js','scheduler.js']) {
     fs.copyFileSync(path.join(root,file), path.join(temp,file))
   }
   const page = fs.readFileSync(path.join(root,'index.html'),'utf8')
-  const filename = path.join(temp,'index.html')
-  fs.writeFileSync(filename, page.replace('</body>',injected+'</body>'))
-  for (const width of [390,1280]) {
-    const html = execFileSync(process.env.CHROME_BIN || 'google-chrome', [
-      '--headless','--disable-background-networking','--no-first-run','--disable-dev-shm-usage',
-      '--user-data-dir='+path.join(temp,'profile-'+width),'--window-size='+width+',900',
-      '--dump-dom',require('node:url').pathToFileURL(filename).href
-    ], {timeout:30000,encoding:'utf8',stdio:['ignore','pipe','pipe']})
-    if (!html.includes('data-check="passed"')) {
-      throw new Error(width+'px failed. '+(html.match(/data-error="([^"]+)"/)?.[1] || 'Page did not initialize.'))
+  fs.writeFileSync(path.join(temp,'failing-scheduler.js'),
+    "function schedule() { throw new Error('Synthetic startup failure') }")
+  const missingScheduler = page.replace('src="scheduler.js"', 'src="missing-scheduler.js"')
+  const missingApp = page.replace('src="app.js"', 'src="missing-app.js"')
+  const cases = [
+    ['normal',page,injected],
+    ['missing-scheduler',missingScheduler,fallbackCheck],
+    ['missing-app',missingApp,fallbackCheck],
+    ['missing-both',missingScheduler.replace('src="app.js"', 'src="missing-app.js"'),fallbackCheck],
+    ['initial-failure',page.replace('src="scheduler.js"', 'src="failing-scheduler.js"'),fallbackCheck]
+  ]
+  for (const [name,markup,checkScript] of cases) {
+    const filename = path.join(temp,name+'.html')
+    fs.writeFileSync(filename, markup.replace('</body>',checkScript+'</body>'))
+    for (const width of [390,1280]) {
+      const html = execFileSync(process.env.CHROME_BIN || 'google-chrome', [
+        '--headless','--disable-background-networking','--no-first-run','--disable-dev-shm-usage',
+        '--user-data-dir='+path.join(temp,'profile-'+name+'-'+width),'--window-size='+width+',900',
+        '--dump-dom',require('node:url').pathToFileURL(filename).href
+      ], {timeout:30000,encoding:'utf8',stdio:['ignore','pipe','pipe']})
+      if (!html.includes('data-check="passed"')) {
+        throw new Error(name+' '+width+'px failed. '+(html.match(/data-error="([^"]+)"/)?.[1] || 'Page did not initialize.'))
+      }
+      console.log('Browser checks passed: '+name+' at '+width+'px')
     }
-    console.log('Browser checks passed at '+width+'px')
   }
 } finally {
   fs.rmSync(temp,{recursive:true,force:true})
