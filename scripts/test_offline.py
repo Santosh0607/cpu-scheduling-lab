@@ -35,6 +35,18 @@ def copy_inputs(root, crlf=False):
 
 
 class HandoutTest(unittest.TestCase):
+    def test_initial_handout_shows_static_example_before_inactive_controls(self):
+        # This is the DOM source a preview gets when it cannot run the scripts.
+        markup = builder.render().decode('utf-8').split('<script>', 1)[0]
+        self.assertIn('<div id="interactive-lab" hidden>', markup)
+        static, controls = markup.split('<div id="interactive-lab" hidden>', 1)
+        self.assertIn('<section id="static-lab" aria-labelledby="static-title">', static)
+        for text in ('JavaScript-enabled desktop browser', '10.25', '2.50'):
+            self.assertIn(text, static)
+        for control in ('id="reset"', 'id="save"', 'id="jobs"'):
+            self.assertNotIn(control, static)
+            self.assertIn(control, controls)
+
     def test_utf8_declared_within_first_1024_bytes(self):
         self.assertIn(b'<meta charset="utf-8">', builder.render()[:1024])
 
