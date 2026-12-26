@@ -53,8 +53,10 @@ function edit(rows) {
 function selectSlice(n) {
   const blocks = $('chart').children
   blocks[index]?.removeAttribute('aria-current')
+  if (blocks[index]) blocks[index].tabIndex = -1
   index = n
   const block = blocks[n], slice = result.slices[n]
+  block.tabIndex = 0
   block.setAttribute('aria-current','true')
   const box = block.getBoundingClientRect(), viewport = $('chart').getBoundingClientRect()
   if (box.left < viewport.left || box.right > viewport.right) {
@@ -90,6 +92,7 @@ function render() {
     if (last) item.style.setProperty('--tick-room', (String(start).length + String(end).length + 1) + 'ch')
     item.innerHTML = nameOf(id)+'<span>'+start+'</span>' +
       (last ? '<span class="end">'+end+'</span>' : '')
+    item.tabIndex = -1
     item.onclick = () => selectSlice(n)
     $('chart').append(item)
   })
@@ -122,6 +125,21 @@ $('reset').onclick = () => {
   $('quantum').value=2
   mode='rr'
   edit(presets.mixed)
+}
+$('chart').onkeydown = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const last = result.slices.length - 1
+  let target
+  switch (event.key) {
+    case 'ArrowLeft': target = Math.max(0, index-1); break
+    case 'ArrowRight': target = Math.min(last, index+1); break
+    case 'Home': target = 0; break
+    case 'End': target = last; break
+    default: return
+  }
+  event.preventDefault()
+  selectSlice(target)
+  $('chart').children[target].focus()
 }
 $('next').onclick = () => selectSlice(index+1)
 $('prev').onclick = () => selectSlice(index-1)
