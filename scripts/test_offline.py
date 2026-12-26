@@ -35,6 +35,9 @@ def copy_inputs(root, crlf=False):
 
 
 class HandoutTest(unittest.TestCase):
+    def test_utf8_declared_within_first_1024_bytes(self):
+        self.assertIn(b'<meta charset="utf-8">', builder.render()[:1024])
+
     def test_embeds_exact_source_and_license(self):
         result = builder.render().decode('utf-8')
         parser = Blocks()
