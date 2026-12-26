@@ -1,6 +1,6 @@
 # QueueLab
 
-See exactly when a job gets the CPU and how long it waits. Change a burst time or time quantum, switch between four scheduling policies, and step through a Gantt chart. Download the metrics as CSV for your lab notes.
+A small CPU scheduling simulator for operating systems classes. Edit arrival and burst times, compare four scheduling policies, and step through the Gantt chart. Export process metrics as CSV for your lab notes.
 
 ![Round robin with 2-tick slices for the default four-process example](example.svg)
 
@@ -9,8 +9,10 @@ See exactly when a job gets the CPU and how long it waits. Change a burst time o
 ### Open QueueLab offline
 
 1. Follow the classroom handout link above. On the GitHub file page, select **Download raw file** (the download icon) and save it as `QueueLab.html`.
-2. Open the saved file in a JavaScript-enabled desktop browser. No account, install, ZIP extraction or server is needed to use it.
-3. Choose a workload, compare policies and export CSV results. You can share the same HTML file with a class. If a phone or email preview shows code or inactive controls, save the file and open it in a desktop browser instead.
+2. Open the saved file in a JavaScript-enabled desktop browser. You don't need to sign in to GitHub, install anything else, extract a ZIP or run a server.
+3. Choose a workload, compare policies and export CSV results. You can share the same HTML file with a class.
+
+If the controls don't load, the [handout](classroom/QueueLab.html) shows a worked Convoy example and opening instructions. If a phone or email preview shows raw HTML instead, save the file and open it directly in a desktop browser.
 
 Prefer the separate source files? Extract the source ZIP and open `index.html` alongside its CSS and JavaScript files.
 
