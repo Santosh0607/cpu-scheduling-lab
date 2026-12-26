@@ -4,10 +4,10 @@
 <!--
 Standalone QueueLab classroom handout. Source: https://github.com/Santosh0607/cpu-scheduling-lab
 Source file SHA-256 (LF-normalized UTF-8):
-63a48f54077ec087f4abbddd2dc93ace62c215051123ed9213130339c033a59b  index.html
+99e908f36d685c4e132462cf2235a5048eab2436461a5e70607bcb8b3789da60  index.html
 024c3092610c3777bd6eecd76b26212eb710345d81cc1655b3896ffc9d7221db  style.css
 2be0b6d7886023f47de1625177b106b8ee6ca51979cdcaf3bee497b79d5495df  scheduler.js
-82daa65c7a1761b66b9ecdac6fc7be428d2bf01f3119940d2e81c88d549ca690  app.js
+07d9e30f551d8130efca33ceeefcac1440601381506455e236243ede5831aedd  app.js
 f5148bfdfe509532741bd237e1eabd91a614f5e32e82b88605e89056ca00e95a  LICENSE
 
 MIT License
@@ -85,7 +85,7 @@ details p{margin-top:10px}.hidden{position:absolute;width:1px;height:1px;overflo
 <div class="right">
 <section><div class="row"><h2>Execution timeline</h2><label id="quantumLabel">Quantum <input id="quantum" type="number" min="1" max="99" value="2"></label></div>
 <div id="modes" role="group" aria-label="Scheduling policy"></div><p id="rule"></p>
-<div id="output"><div id="chart" aria-label="Gantt timeline" tabindex="0"></div>
+<div id="output"><div id="chart" role="group" aria-label="Gantt timeline" tabindex="-1"></div>
 <div class="row"><div class="controls"><button aria-label="Previous slice" id="prev">←</button><button aria-label="Next slice" id="next">→</button></div>
 <output id="detail" aria-live="polite"></output></div>
 <div id="averages"></div></div></section>
@@ -212,8 +212,10 @@ function edit(rows) {
 function selectSlice(n) {
   const blocks = $('chart').children
   blocks[index]?.removeAttribute('aria-current')
+  if (blocks[index]) blocks[index].tabIndex = -1
   index = n
   const block = blocks[n], slice = result.slices[n]
+  block.tabIndex = 0
   block.setAttribute('aria-current','true')
   const box = block.getBoundingClientRect(), viewport = $('chart').getBoundingClientRect()
   if (box.left < viewport.left || box.right > viewport.right) {
@@ -249,6 +251,7 @@ function render() {
     if (last) item.style.setProperty('--tick-room', (String(start).length + String(end).length + 1) + 'ch')
     item.innerHTML = nameOf(id)+'<span>'+start+'</span>' +
       (last ? '<span class="end">'+end+'</span>' : '')
+    item.tabIndex = -1
     item.onclick = () => selectSlice(n)
     $('chart').append(item)
   })
@@ -281,6 +284,21 @@ $('reset').onclick = () => {
   $('quantum').value=2
   mode='rr'
   edit(presets.mixed)
+}
+$('chart').onkeydown = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const last = result.slices.length - 1
+  let target
+  switch (event.key) {
+    case 'ArrowLeft': target = Math.max(0, index-1); break
+    case 'ArrowRight': target = Math.min(last, index+1); break
+    case 'Home': target = 0; break
+    case 'End': target = last; break
+    default: return
+  }
+  event.preventDefault()
+  selectSlice(target)
+  $('chart').children[target].focus()
 }
 $('next').onclick = () => selectSlice(index+1)
 $('prev').onclick = () => selectSlice(index-1)
