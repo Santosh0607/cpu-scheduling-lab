@@ -42,7 +42,8 @@ def render(root=ROOT):
                        'https://github.com/Santosh0607/cpu-scheduling-lab\n'
                        'Source file SHA-256 (LF-normalized UTF-8):\n' + provenance
                        + '\n\n' + inputs['LICENSE'] + '\n-->\n')
-    html = replace_once(html, '<head>', '<head>\n' + license_comment)
+    charset = '<meta charset="utf-8">'
+    html = replace_once(html, charset, charset + '\n' + license_comment)
     csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
            'script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; '
            'base-uri \'none\'; form-action \'none\'">')
